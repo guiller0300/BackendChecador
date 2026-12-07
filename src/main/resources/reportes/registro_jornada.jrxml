@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Registro electrónico de la jornada de trabajo (art. 132 fr. XXXIV y art. 804 fr. III LFT).
+     Una persona por hoja con totales y firma de conformidad. Datos: LogicaReportes.registroJornada (FilaRegistroJornada).
+     PARA_EXCEL = true al exportar a xlsx: sin firmas y sin saltos de página. Se edita con Jaspersoft Studio 6. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+	name="registro_jornada" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20"
+	topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail">
+	<style name="base" isDefault="true" fontName="DejaVu Sans" fontSize="7"/>
+	<style name="celda" style="base">
+		<box leftPadding="2" rightPadding="2" topPadding="1" bottomPadding="1">
+			<bottomPen lineWidth="0.4" lineColor="#C8CDD0"/>
+		</box>
+	</style>
+	<style name="encabezado" style="base" mode="Opaque" backcolor="#E7EBED" isBold="true">
+		<box leftPadding="2" rightPadding="2">
+			<bottomPen lineWidth="0.6" lineColor="#5B6870"/>
+		</box>
+	</style>
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="RFC" class="java.lang.String"/>
+	<parameter name="REG_PATRONAL" class="java.lang.String"/>
+	<parameter name="DOMICILIO" class="java.lang.String"/>
+	<parameter name="PERIODO" class="java.lang.String"/>
+	<parameter name="GENERADO" class="java.lang.String"/>
+	<parameter name="HUELLA" class="java.lang.String"/>
+	<parameter name="LEYENDA" class="java.lang.String"/>
+	<parameter name="PARA_EXCEL" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[Boolean.FALSE]]></defaultValueExpression>
+	</parameter>
+	<field name="personaId" class="java.lang.Integer"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="nombre" class="java.lang.String"/>
+	<field name="puesto" class="java.lang.String"/>
+	<field name="departamento" class="java.lang.String"/>
+	<field name="ingreso" class="java.lang.String"/>
+	<field name="fecha" class="java.lang.String"/>
+	<field name="programado" class="java.lang.String"/>
+	<field name="entrada" class="java.lang.String"/>
+	<field name="comida" class="java.lang.String"/>
+	<field name="salida" class="java.lang.String"/>
+	<field name="trabajado" class="java.lang.String"/>
+	<field name="trabajadoMin" class="java.lang.Integer"/>
+	<field name="estado" class="java.lang.String"/>
+	<field name="incidencias" class="java.lang.String"/>
+	<field name="checadas" class="java.lang.String"/>
+	<field name="falta" class="java.lang.Integer"/>
+	<field name="retardo" class="java.lang.Integer"/>
+	<variable name="minutos" class="java.lang.Integer" resetType="Group" resetGroup="persona" calculation="Sum">
+		<variableExpression><![CDATA[$F{trabajadoMin}]]></variableExpression>
+		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
+	</variable>
+	<variable name="diasTrabajados" class="java.lang.Integer" resetType="Group" resetGroup="persona" calculation="Sum">
+		<variableExpression><![CDATA[Integer.valueOf($F{trabajadoMin} > 0 ? 1 : 0)]]></variableExpression>
+		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
+	</variable>
+	<variable name="faltas" class="java.lang.Integer" resetType="Group" resetGroup="persona" calculation="Sum">
+		<variableExpression><![CDATA[$F{falta}]]></variableExpression>
+		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
+	</variable>
+	<variable name="retardos" class="java.lang.Integer" resetType="Group" resetGroup="persona" calculation="Sum">
+		<variableExpression><![CDATA[$F{retardo}]]></variableExpression>
+		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
+	</variable>
+	<group name="persona" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="false">
+		<groupExpression><![CDATA[$F{personaId}]]></groupExpression>
+		<groupHeader>
+			<band height="44">
+				<textField>
+					<reportElement x="0" y="4" width="752" height="13"/>
+					<textElement><font size="9" isBold="true"/></textElement>
+					<textFieldExpression><![CDATA["No. " + $F{numero} + "  ·  " + $F{nombre}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="0" y="17" width="752" height="11"/>
+					<textElement><font size="7.5"/></textElement>
+					<textFieldExpression><![CDATA[($F{puesto} == null ? "" : "Puesto: " + $F{puesto} + "   ")
+	+ ($F{departamento} == null ? "" : "Departamento: " + $F{departamento} + "   ")
+	+ ($F{ingreso} == null ? "" : "Fecha de ingreso: " + $F{ingreso})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement style="encabezado" x="0" y="30" width="64" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Fecha]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="64" y="30" width="70" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Programado]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="134" y="30" width="40" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<text><![CDATA[Entrada]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="174" y="30" width="62" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<text><![CDATA[Comida]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="236" y="30" width="48" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<text><![CDATA[Salida]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="284" y="30" width="36" height="14"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle"/>
+					<text><![CDATA[Horas]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="320" y="30" width="62" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Estado]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="382" y="30" width="186" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Checadas del día (equipo)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="568" y="30" width="184" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Incidencias]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="16">
+				<textField>
+					<reportElement x="0" y="3" width="752" height="12"/>
+					<textElement><font size="7.5" isBold="true"/></textElement>
+					<textFieldExpression><![CDATA["Días trabajados: " + $V{diasTrabajados}
+	+ "     Horas trabajadas: " + String.format("%d:%02d", $V{minutos} / 60, $V{minutos} % 60)
+	+ "     Retardos: " + $V{retardos}
+	+ "     Faltas: " + $V{faltas}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="92">
+				<printWhenExpression><![CDATA[!$P{PARA_EXCEL}]]></printWhenExpression>
+				<textField textAdjust="StretchHeight">
+					<reportElement x="0" y="6" width="752" height="22"/>
+					<textElement><font size="7.5"/></textElement>
+					<textFieldExpression><![CDATA["Revisé este registro de mis entradas y salidas del periodo " + $P{PERIODO}.toLowerCase()
+	+ ". Si no estoy de acuerdo con algún dato, lo anoto en Observaciones antes de firmar."]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" x="0" y="30" width="60" height="11"/>
+					<text><![CDATA[Observaciones:]]></text>
+				</staticText>
+				<line>
+					<reportElement positionType="Float" x="60" y="40" width="692" height="1"/>
+					<graphicElement><pen lineWidth="0.5"/></graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" x="0" y="54" width="752" height="1"/>
+					<graphicElement><pen lineWidth="0.5"/></graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" x="40" y="78" width="250" height="1"/>
+					<graphicElement><pen lineWidth="0.6"/></graphicElement>
+				</line>
+				<textField>
+					<reportElement positionType="Float" x="40" y="80" width="250" height="11"/>
+					<textElement textAlignment="Center"/>
+					<textFieldExpression><![CDATA[$F{nombre} + " · Firma de la persona trabajadora"]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement positionType="Float" x="462" y="78" width="250" height="1"/>
+					<graphicElement><pen lineWidth="0.6"/></graphicElement>
+				</line>
+				<staticText>
+					<reportElement positionType="Float" x="462" y="80" width="250" height="11"/>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Fecha de firma]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<pageHeader>
+		<band height="48">
+			<textField>
+				<reportElement x="0" y="0" width="440" height="15"/>
+				<textElement><font size="11" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$P{EMPRESA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="15" width="440" height="11"/>
+				<textElement><font size="7.5"/></textElement>
+				<textFieldExpression><![CDATA[($P{RFC} == null ? "" : "RFC " + $P{RFC} + "     ")
+	+ ($P{REG_PATRONAL} == null ? "" : "Registro patronal IMSS " + $P{REG_PATRONAL})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="26" width="440" height="20"/>
+				<textElement><font size="7.5"/></textElement>
+				<textFieldExpression><![CDATA[$P{DOMICILIO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="440" y="0" width="312" height="15"/>
+				<textElement textAlignment="Right"><font size="10" isBold="true"/></textElement>
+				<text><![CDATA[REGISTRO ELECTRÓNICO DE LA JORNADA DE TRABAJO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="440" y="15" width="312" height="11"/>
+				<textElement textAlignment="Right"><font size="7.5"/></textElement>
+				<text><![CDATA[Art. 132 fr. XXXIV y art. 804 fr. III de la Ley Federal del Trabajo]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="440" y="26" width="312" height="12"/>
+				<textElement textAlignment="Right"><font size="8" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["Periodo: " + $P{PERIODO}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="46" width="752" height="1"/>
+				<graphicElement><pen lineWidth="0.8" lineColor="#26343B"/></graphicElement>
+			</line>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="13">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="0" y="0" width="64" height="13"/>
+				<textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="64" y="0" width="70" height="13"/>
+				<textFieldExpression><![CDATA[$F{programado}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="134" y="0" width="40" height="13"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{entrada}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="174" y="0" width="62" height="13"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{comida}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="236" y="0" width="48" height="13"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{salida}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="284" y="0" width="36" height="13"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{trabajado}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="320" y="0" width="62" height="13"/>
+				<textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="382" y="0" width="186" height="13"/>
+				<textFieldExpression><![CDATA[$F{checadas}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="568" y="0" width="184" height="13"/>
+				<textFieldExpression><![CDATA[$F{incidencias}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="30">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="0" y="2" width="660" height="18"/>
+				<textElement><font size="6" isItalic="true"/></textElement>
+				<textFieldExpression><![CDATA[$P{LEYENDA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="20" width="660" height="9"/>
+				<textElement><font size="6"/></textElement>
+				<textFieldExpression><![CDATA["Generado el " + $P{GENERADO} + "     Huella de las checadas (SHA-256): " + $P{HUELLA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="660" y="20" width="62" height="9"/>
+				<textElement textAlignment="Right"><font size="6"/></textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de "]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="722" y="20" width="30" height="9"/>
+				<textElement><font size="6"/></textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

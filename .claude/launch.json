@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend-checador",
+      "runtimeExecutable": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.9.10-hotspot\\bin\\java.exe",
+      "runtimeArgs": ["-Djdk.net.unixdomain.tmpdir=D:\\Users\\Admin\\git\\Ext\\BackendChecador\\target", "-jar", "target/backend-checador-0.1.0.jar", "--server.port=8182"],
+      "port": 8182
+    }
+  ]
+}

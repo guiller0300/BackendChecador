@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Acuerdo para el registro electrónico de la jornada (art. 132 fr. XXXIV LFT: el registro hace prueba plena si se acredita
+     que fue acordado entre la persona trabajadora y la empleadora). Una hoja por persona, para firma.
+     Datos: LogicaReportes.acuerdoRegistro (FilaAcuerdo). El texto de las cláusulas está aquí: revísenlo con su abogado laboral
+     y ajústenlo en Jaspersoft Studio 6 si hace falta. Los textos van con markup "styled": los datos se escapan con xmlEncode. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+	name="acuerdo_registro" pageWidth="612" pageHeight="792" columnWidth="512" leftMargin="50" rightMargin="50" topMargin="45"
+	bottomMargin="40">
+	<import value="net.sf.jasperreports.engine.util.JRStringUtil"/>
+	<style name="base" isDefault="true" fontName="DejaVu Sans" fontSize="9"/>
+	<style name="parrafo" style="base" markup="styled">
+		<paragraph lineSpacing="Proportional" lineSpacingSize="1.2" spacingAfter="6"/>
+	</style>
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="RFC" class="java.lang.String"/>
+	<parameter name="REG_PATRONAL" class="java.lang.String"/>
+	<parameter name="DOMICILIO" class="java.lang.String"/>
+	<parameter name="CIUDAD" class="java.lang.String"/>
+	<parameter name="REPRESENTANTE" class="java.lang.String"/>
+	<parameter name="CARGO" class="java.lang.String"/>
+	<parameter name="FECHA_TEXTO" class="java.lang.String"/>
+	<parameter name="EQUIPO" class="java.lang.String"/>
+	<parameter name="CHECA_COMIDA" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PARA_EXCEL" class="java.lang.Boolean"/>
+	<field name="personaId" class="java.lang.Integer"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="nombre" class="java.lang.String"/>
+	<field name="puesto" class="java.lang.String"/>
+	<field name="departamento" class="java.lang.String"/>
+	<field name="ingreso" class="java.lang.String"/>
+	<group name="persona" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{personaId}]]></groupExpression>
+	</group>
+	<detail>
+		<band height="560">
+			<textField>
+				<reportElement x="0" y="0" width="512" height="13"/>
+				<textElement textAlignment="Right"><font size="8"/></textElement>
+				<textFieldExpression><![CDATA[$P{EMPRESA} + ($P{RFC} == null ? "" : "  ·  RFC " + $P{RFC})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="26" width="512" height="34"/>
+				<textElement textAlignment="Center"><font size="12" isBold="true"/></textElement>
+				<text><![CDATA[ACUERDO PARA EL REGISTRO ELECTRÓNICO
+DE LA JORNADA DE TRABAJO]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight">
+				<reportElement style="parrafo" positionType="Float" x="0" y="72" width="512" height="40"/>
+				<textElement textAlignment="Justified" markup="styled"/>
+				<textFieldExpression><![CDATA["En " + JRStringUtil.xmlEncode($P{CIUDAD}) + ", a " + $P{FECHA_TEXTO} + ", <style isBold='true'>"
+	+ JRStringUtil.xmlEncode($P{EMPRESA}) + "</style> (en adelante, el patrón), representada por "
+	+ JRStringUtil.xmlEncode($P{REPRESENTANTE}) + ($P{CARGO} == null ? "" : ", " + JRStringUtil.xmlEncode($P{CARGO}))
+	+ ", y <style isBold='true'>" + JRStringUtil.xmlEncode($F{nombre}) + "</style> (en adelante, la persona trabajadora), con número de empleado "
+	+ JRStringUtil.xmlEncode($F{numero})
+	+ ($F{puesto} == null ? "" : " y puesto de " + JRStringUtil.xmlEncode($F{puesto}))
+	+ ", acuerdan lo siguiente sobre el registro electrónico de la jornada de trabajo previsto en el artículo 132, fracción XXXIV, de la Ley Federal del Trabajo (LFT):"]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight">
+				<reportElement style="parrafo" positionType="Float" x="0" y="118" width="512" height="300"/>
+				<textElement textAlignment="Justified" markup="styled"/>
+				<textFieldExpression><![CDATA["<style isBold='true'>PRIMERA. Medio de registro.</style> La entrada y la salida de cada jornada se registran en el "
+	+ JRStringUtil.xmlEncode($P{EQUIPO}) + " instalado en el centro de trabajo ubicado en " + JRStringUtil.xmlEncode($P{DOMICILIO})
+	+ ". La persona trabajadora checa personalmente, con el medio de identificación que tiene dado de alta en el equipo (rostro o palma de la mano), al iniciar y al terminar su jornada"
+	+ (Boolean.TRUE.equals($P{CHECA_COMIDA})
+		? " y, cuando su horario incluye descanso para tomar alimentos, también al salir y al regresar de ese descanso (artículos 63 y 64 de la LFT)"
+		: "")
+	+ ". Nadie puede checar por otra persona.\n"
+	+ "<style isBold='true'>SEGUNDA. Datos que se guardan.</style> Por cada checada el sistema guarda el número de empleado, la fecha y la hora, el equipo y la forma de identificación. "
+	+ "Las checadas se guardan tal como las envía el equipo y el sistema no permite modificarlas ni borrarlas. Si falta una checada o tiene un error, "
+	+ "se aclara por escrito con la firma de ambas partes, sin borrar la original.\n"
+	+ "<style isBold='true'>TERCERA. Datos biométricos.</style> La plantilla del rostro o de la palma se guarda únicamente en el checador y solo se usa para identificar "
+	+ "a la persona trabajadora cuando checa; no se envía al sistema de asistencia. La persona trabajadora otorga su consentimiento expreso para ese tratamiento, "
+	+ "en los términos del aviso de privacidad del patrón.\n"
+	+ "<style isBold='true'>CUARTA. Horario y tiempo extraordinario.</style> La persona trabajadora cumple el horario o el rol de turnos que el patrón le asigne y le dé a conocer. "
+	+ "El tiempo extraordinario solo se trabaja cuando el patrón lo autoriza y la persona trabajadora lo acepta, y se paga conforme a los artículos 67 y 68 de la LFT.\n"
+	+ "<style isBold='true'>QUINTA. Consulta y revisión.</style> La persona trabajadora puede consultar su registro cuando lo solicite. Al cierre de cada periodo de pago "
+	+ "se le entrega el reporte de su registro para que lo revise y lo firme; si no está de acuerdo con algún dato, anota sus observaciones en el mismo reporte.\n"
+	+ "<style isBold='true'>SEXTA. Fallas del equipo.</style> Si el checador no funciona o no identifica a la persona trabajadora, ella avisa de inmediato al encargado, "
+	+ "quien anota por escrito la hora de entrada o de salida; ambos firman la nota.\n"
+	+ "<style isBold='true'>SÉPTIMA. Conservación y entrega.</style> El patrón conserva el registro durante la relación de trabajo y hasta un año después de que termine "
+	+ "(artículo 804 de la LFT), y lo entrega a la autoridad laboral cuando se lo requiera.\n"
+	+ "<style isBold='true'>OCTAVA. Reconocimiento.</style> Ambas partes reconocen el registro descrito en este acuerdo como el registro electrónico de la jornada de trabajo "
+	+ "de la persona trabajadora, para los efectos del artículo 132, fracción XXXIV, de la LFT.\n"
+	+ "Leído este acuerdo, las partes lo firman por duplicado; un ejemplar queda en poder de la persona trabajadora."]]></textFieldExpression>
+			</textField>
+			<frame>
+				<reportElement positionType="Float" x="0" y="440" width="512" height="118"/>
+				<line>
+					<reportElement x="10" y="44" width="220" height="1"/>
+					<graphicElement><pen lineWidth="0.6"/></graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="10" y="0" width="220" height="12"/>
+					<textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+					<text><![CDATA[LA PERSONA TRABAJADORA]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="10" y="47" width="220" height="12"/>
+					<textElement textAlignment="Center"><font size="8"/></textElement>
+					<textFieldExpression><![CDATA[$F{nombre}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="282" y="44" width="220" height="1"/>
+					<graphicElement><pen lineWidth="0.6"/></graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="282" y="0" width="220" height="12"/>
+					<textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+					<text><![CDATA[POR EL PATRÓN]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="282" y="47" width="220" height="24"/>
+					<textElement textAlignment="Center"><font size="8"/></textElement>
+					<textFieldExpression><![CDATA[$P{REPRESENTANTE} + ($P{CARGO} == null ? "" : "\n" + $P{CARGO})]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="10" y="104" width="220" height="1"/>
+					<graphicElement><pen lineWidth="0.6"/></graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="10" y="106" width="220" height="12"/>
+					<textElement textAlignment="Center"><font size="8"/></textElement>
+					<text><![CDATA[Testigo]]></text>
+				</staticText>
+				<line>
+					<reportElement x="282" y="104" width="220" height="1"/>
+					<graphicElement><pen lineWidth="0.6"/></graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="282" y="106" width="220" height="12"/>
+					<textElement textAlignment="Center"><font size="8"/></textElement>
+					<text><![CDATA[Testigo]]></text>
+				</staticText>
+			</frame>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="14">
+			<textField>
+				<reportElement x="0" y="2" width="512" height="10"/>
+				<textElement><font size="6.5"/></textElement>
+				<textFieldExpression><![CDATA["No. " + $F{numero} + "  ·  " + $F{nombre}
+	+ ($F{ingreso} == null ? "" : "  ·  Ingreso " + $F{ingreso})
+	+ ($P{REG_PATRONAL} == null ? "" : "  ·  Registro patronal " + $P{REG_PATRONAL})]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>
