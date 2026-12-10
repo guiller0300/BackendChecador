@@ -18,27 +18,27 @@ public class JDBCAsignaciones extends BaseJDBC implements AsignacionesDAO {
 
 	@Override
 	public List<Asignacion> listar() {
-		return jdbcTemplate.query("SELECT * FROM checador_asignaciones ORDER BY personal_id, desde", this::mapear);
+		return jdbcTemplate.query("SELECT * FROM checador_asignaciones WHERE activo = TRUE ORDER BY personal_id, desde", this::mapear);
 	}
 
 	@Override
 	public List<Asignacion> listarPorPersona(int personalId) {
-		return jdbcTemplate.query("SELECT * FROM checador_asignaciones WHERE personal_id = ? ORDER BY desde", this::mapear, personalId);
+		return jdbcTemplate.query("SELECT * FROM checador_asignaciones WHERE personal_id = ? AND activo = TRUE ORDER BY desde", this::mapear, personalId);
 	}
 
 	@Override
 	public int crear(Asignacion a) {
-		return (int) insertar("INSERT INTO checador_asignaciones (personal_id, horario_id, desde, hasta) VALUES (?, ?, ?, ?)",
-				a.getPersonal_id(), a.getHorario_id(), a.getDesde(), a.getHasta());
+		return (int) insertar("INSERT INTO checador_asignaciones (personal_id, horario_id, desde, hasta, creado_por) VALUES (?, ?, ?, ?, ?)",
+				a.getPersonal_id(), a.getHorario_id(), a.getDesde(), a.getHasta(), usuario());
 	}
 
 	@Override
 	public void cambiarHasta(int id, LocalDate hasta) {
-		jdbcTemplate.update("UPDATE checador_asignaciones SET hasta = ? WHERE id = ?", hasta, id);
+		jdbcTemplate.update("UPDATE checador_asignaciones SET hasta = ?, " + MODIFICADO + " WHERE id = ?", hasta, usuario(), id);
 	}
 
 	@Override
 	public void eliminar(int id) {
-		jdbcTemplate.update("DELETE FROM checador_asignaciones WHERE id = ?", id);
+		desactivar("checador_asignaciones", "id = ?", id);
 	}
 }

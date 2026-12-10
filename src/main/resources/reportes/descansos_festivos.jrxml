@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Descansos, domingos y festivos (arts. 69, 71, 73, 74, 75 y 784 fr. IX y XI LFT). Por persona, los días con algo que
+     pagar o revisar, con las checadas del equipo de ese día. Datos: LogicaReportes.descansosFestivos (FilaDescansoFestivo).
+     PARA_EXCEL = true al exportar a xlsx (una sola hoja, sin paginar). Se edita con Jaspersoft Studio 6. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+	name="descansos_festivos" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20"
+	topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail">
+	<style name="base" isDefault="true" fontName="DejaVu Sans" fontSize="7"/>
+	<style name="celda" style="base">
+		<box leftPadding="2" rightPadding="2" topPadding="1" bottomPadding="1">
+			<bottomPen lineWidth="0.4" lineColor="#C8CDD0"/>
+		</box>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{sinDescanso} != null && $F{sinDescanso} == 1]]></conditionExpression>
+			<style mode="Opaque" backcolor="#FBE9E7"/>
+		</conditionalStyle>
+	</style>
+	<style name="encabezado" style="base" mode="Opaque" backcolor="#E7EBED" isBold="true">
+		<box leftPadding="2" rightPadding="2">
+			<bottomPen lineWidth="0.6" lineColor="#5B6870"/>
+		</box>
+	</style>
+	<parameter name="EMPRESA" class="java.lang.String"/>
+	<parameter name="RFC" class="java.lang.String"/>
+	<parameter name="REG_PATRONAL" class="java.lang.String"/>
+	<parameter name="DOMICILIO" class="java.lang.String"/>
+	<parameter name="PERIODO" class="java.lang.String"/>
+	<parameter name="GENERADO" class="java.lang.String"/>
+	<parameter name="HUELLA" class="java.lang.String"/>
+	<parameter name="NOTA" class="java.lang.String"/>
+	<parameter name="LEYENDA" class="java.lang.String"/>
+	<parameter name="PARA_EXCEL" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[Boolean.FALSE]]></defaultValueExpression>
+	</parameter>
+	<field name="personaId" class="java.lang.Integer"/>
+	<field name="numero" class="java.lang.String"/>
+	<field name="nombre" class="java.lang.String"/>
+	<field name="puesto" class="java.lang.String"/>
+	<field name="departamento" class="java.lang.String"/>
+	<field name="fecha" class="java.lang.String"/>
+	<field name="programado" class="java.lang.String"/>
+	<field name="entrada" class="java.lang.String"/>
+	<field name="salida" class="java.lang.String"/>
+	<field name="trabajado" class="java.lang.String"/>
+	<field name="checadas" class="java.lang.String"/>
+	<field name="conceptos" class="java.lang.String"/>
+	<field name="incidencias" class="java.lang.String"/>
+	<field name="sinDescanso" class="java.lang.Integer"/>
+	<field name="totales" class="java.lang.String"/>
+	<group name="persona" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{personaId}]]></groupExpression>
+		<groupHeader>
+			<band height="34">
+				<textField>
+					<reportElement x="0" y="6" width="752" height="12"/>
+					<textElement><font size="8.5" isBold="true"/></textElement>
+					<textFieldExpression><![CDATA["No. " + $F{numero} + "  ·  " + $F{nombre}
+	+ ($F{puesto} == null ? "" : "   ·   " + $F{puesto})
+	+ ($F{departamento} == null ? "" : "   ·   " + $F{departamento})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement style="encabezado" x="0" y="20" width="70" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Fecha]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="70" y="20" width="80" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Programado]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="150" y="20" width="44" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<text><![CDATA[Entrada]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="194" y="20" width="44" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<text><![CDATA[Salida]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="238" y="20" width="36" height="14"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle"/>
+					<text><![CDATA[Horas]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="274" y="20" width="150" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Checadas del día (equipo)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="424" y="20" width="200" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Qué corresponde]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="encabezado" x="624" y="20" width="128" height="14"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Incidencias]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="16">
+				<printWhenExpression><![CDATA[$F{totales} != null]]></printWhenExpression>
+				<textField>
+					<reportElement x="0" y="3" width="752" height="12"/>
+					<textElement><font size="7.5" isBold="true"/></textElement>
+					<textFieldExpression><![CDATA[$F{totales}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<pageHeader>
+		<band height="48">
+			<textField>
+				<reportElement x="0" y="0" width="440" height="15"/>
+				<textElement><font size="11" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$P{EMPRESA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="15" width="440" height="11"/>
+				<textElement><font size="7.5"/></textElement>
+				<textFieldExpression><![CDATA[($P{RFC} == null ? "" : "RFC " + $P{RFC} + "     ")
+	+ ($P{REG_PATRONAL} == null ? "" : "Registro patronal IMSS " + $P{REG_PATRONAL})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="26" width="440" height="20"/>
+				<textElement><font size="7.5"/></textElement>
+				<textFieldExpression><![CDATA[$P{DOMICILIO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="440" y="0" width="312" height="15"/>
+				<textElement textAlignment="Right"><font size="10" isBold="true"/></textElement>
+				<text><![CDATA[DESCANSOS, DOMINGOS Y FESTIVOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="440" y="15" width="312" height="11"/>
+				<textElement textAlignment="Right"><font size="7.5"/></textElement>
+				<text><![CDATA[Arts. 69, 71, 73, 74, 75 y 784 fr. IX y XI de la Ley Federal del Trabajo]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="440" y="26" width="312" height="12"/>
+				<textElement textAlignment="Right"><font size="8" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["Periodo: " + $P{PERIODO}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="46" width="752" height="1"/>
+				<graphicElement><pen lineWidth="0.8" lineColor="#26343B"/></graphicElement>
+			</line>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="13">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="0" y="0" width="70" height="13"/>
+				<textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="70" y="0" width="80" height="13"/>
+				<textFieldExpression><![CDATA[$F{programado}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="150" y="0" width="44" height="13"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{entrada}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="194" y="0" width="44" height="13"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{salida}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="238" y="0" width="36" height="13"/>
+				<textElement textAlignment="Right"><font isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$F{trabajado}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="274" y="0" width="150" height="13"/>
+				<textFieldExpression><![CDATA[$F{checadas}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="424" y="0" width="200" height="13"/>
+				<textFieldExpression><![CDATA[$F{conceptos}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="celda" stretchType="RelativeToTallestObject" x="624" y="0" width="128" height="13"/>
+				<textFieldExpression><![CDATA[$F{incidencias}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="30">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="0" y="2" width="660" height="18"/>
+				<textElement><font size="6" isItalic="true"/></textElement>
+				<textFieldExpression><![CDATA[$P{LEYENDA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="20" width="660" height="9"/>
+				<textElement><font size="6"/></textElement>
+				<textFieldExpression><![CDATA["Generado el " + $P{GENERADO} + "     Huella de las checadas (SHA-256): " + $P{HUELLA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="660" y="20" width="62" height="9"/>
+				<textElement textAlignment="Right"><font size="6"/></textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de "]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="722" y="20" width="30" height="9"/>
+				<textElement><font size="6"/></textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="20" splitType="Stretch">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="0" y="8" width="752" height="10"/>
+				<textElement><font size="6.5"/></textElement>
+				<textFieldExpression><![CDATA[$P{NOTA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

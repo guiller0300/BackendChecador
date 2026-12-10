@@ -111,9 +111,15 @@ public class LogicaCambiosTurno implements CambiosTurnoService {
 		Validar.que(!Boolean.TRUE.equals(c.getCancelado()), "Ese cambio ya está cancelado.");
 		String m = Validar.limpio(motivo);
 		Validar.texto(m, 200, "el motivo de la cancelación");
+		// Si el intercambio ya no va, su devolución tampoco: se cancelan juntos. La devolución sola sí se puede
+		// cancelar y el intercambio queda pendiente de devolver.
 		if ("INTERCAMBIO".equals(c.getTipo())) {
-			Validar.que(cambiosDAO.listar().stream().noneMatch(x -> "DEVOLUCION".equals(x.getTipo()) && Integer.valueOf(id).equals(x.getDevuelve_id())
-					&& !Boolean.TRUE.equals(x.getCancelado())), "Ese intercambio ya se devolvió; cancela primero la devolución.");
+			String mDev = "Se canceló el intercambio que pagaba: " + m;
+			String motivoDev = mDev.length() > 200 ? mDev.substring(0, 200) : mDev;
+			cambiosDAO.listar().stream()
+					.filter(x -> "DEVOLUCION".equals(x.getTipo()) && Integer.valueOf(id).equals(x.getDevuelve_id())
+							&& !Boolean.TRUE.equals(x.getCancelado()))
+					.forEach(x -> cambiosDAO.cancelar(x.getId(), motivoDev));
 		}
 		cambiosDAO.cancelar(id, m);
 		return cambiosDAO.buscar(id).orElseThrow();

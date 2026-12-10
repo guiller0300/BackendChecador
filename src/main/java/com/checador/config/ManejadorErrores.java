@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import com.checador.util.AccesoDenegadoException;
 import com.checador.util.NoEncontradoException;
+import com.checador.util.SesionInvalidaException;
 
 /**
  * Errores en el formato que muestra el front: { "message": "..." } (ver conAviso en ChecadorStore).
@@ -39,6 +41,16 @@ public class ManejadorErrores {
 	@ExceptionHandler({ NoEncontradoException.class, EmptyResultDataAccessException.class })
 	public ResponseEntity<Map<String, String>> noEncontrado(Exception e) {
 		return respuesta(HttpStatus.NOT_FOUND, e instanceof NoEncontradoException ? e.getMessage() : "No se encontró el registro.");
+	}
+
+	@ExceptionHandler(SesionInvalidaException.class)
+	public ResponseEntity<Map<String, String>> sesionInvalida(SesionInvalidaException e) {
+		return respuesta(HttpStatus.UNAUTHORIZED, e.getMessage());
+	}
+
+	@ExceptionHandler(AccesoDenegadoException.class)
+	public ResponseEntity<Map<String, String>> accesoDenegado(AccesoDenegadoException e) {
+		return respuesta(HttpStatus.FORBIDDEN, e.getMessage());
 	}
 
 	@ExceptionHandler(DuplicateKeyException.class)

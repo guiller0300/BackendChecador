@@ -12,7 +12,7 @@ public interface ExtrasDAO {
 	Optional<AutorizacionExtra> buscarPorPersonaFecha(int personalId, LocalDate fecha);
 	int crear(AutorizacionExtra a);
 	void actualizar(AutorizacionExtra a);
-	/** Guarda solo la aceptación del trabajador (aceptacion, fecha, medio y nota). */
+	/** Guarda solo la aceptación del trabajador (aceptacion, fecha, medio, nota y firma). */
 	void guardarAceptacion(AutorizacionExtra a);
 	void eliminar(int id);
 }

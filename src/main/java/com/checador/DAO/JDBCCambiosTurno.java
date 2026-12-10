@@ -21,24 +21,25 @@ public class JDBCCambiosTurno extends BaseJDBC implements CambiosTurnoDAO {
 
 	@Override
 	public List<CambioTurno> listar() {
-		return jdbcTemplate.query("SELECT * FROM checador_cambios_turno ORDER BY fecha, id", this::mapear);
+		return jdbcTemplate.query("SELECT * FROM checador_cambios_turno WHERE activo = TRUE ORDER BY fecha, id", this::mapear);
 	}
 
 	@Override
 	public Optional<CambioTurno> buscar(int id) {
-		return jdbcTemplate.query("SELECT * FROM checador_cambios_turno WHERE id = ?", this::mapear, id).stream().findFirst();
+		return jdbcTemplate.query("SELECT * FROM checador_cambios_turno WHERE id = ? AND activo = TRUE", this::mapear, id).stream().findFirst();
 	}
 
 	@Override
 	public int crear(CambioTurno c) {
 		return (int) insertar("INSERT INTO checador_cambios_turno (fecha, tipo, personal_id, cubre_id, entrada, salida, comida_min, fecha_descanso, "
-				+ "devuelve_id, goce, motivo, solicito, autorizo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+				+ "devuelve_id, goce, motivo, solicito, autorizo, creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 				c.getFecha(), c.getTipo(), c.getPersonal_id(), c.getCubre_id(), c.getEntrada(), c.getSalida(), c.getComida_min(), c.getFecha_descanso(),
-				c.getDevuelve_id(), c.getGoce(), c.getMotivo(), c.getSolicito(), c.getAutorizo());
+				c.getDevuelve_id(), c.getGoce(), c.getMotivo(), c.getSolicito(), c.getAutorizo(), usuario());
 	}
 
 	@Override
 	public void cancelar(int id, String motivo) {
-		jdbcTemplate.update("UPDATE checador_cambios_turno SET cancelado = TRUE, cancelado_motivo = ? WHERE id = ?", motivo, id);
+		jdbcTemplate.update("UPDATE checador_cambios_turno SET cancelado = TRUE, cancelado_motivo = ?, " + MODIFICADO + " WHERE id = ?", motivo,
+				usuario(), id);
 	}
 }

@@ -46,7 +46,12 @@ El front apunta al puerto con `VITE_API_URL` en su `.env` (`http://localhost:818
 | GET | `/checadas?desde&hasta` | `[{ personal_id, fecha, hora, ip, reloj_id, estado, verificacion }]` (fechas inclusivas) |
 | GET · POST · PUT · DELETE | `/permisos[/{id}]` | Permisos con `partes: [{ concepto_id, minutos }]` |
 | GET · POST · PUT · DELETE | `/extras[/{id}]` | Tiempo extra autorizado (uno por persona y día; un POST repetido actualiza) |
-| PUT | `/extras/{id}/aceptacion` | Aceptación del trabajador: `ACEPTO`, `RECHAZO` (solo lo que aún no se trabaja) o `null` (pendiente); medio `FIRMA`, `DIGITAL` u `OTRO` |
+| PUT | `/extras/{id}/aceptacion` | Aceptación del trabajador: `ACEPTO`, `RECHAZO` (solo lo que aún no se trabaja) o `null` (pendiente); medio `FIRMA`, `DIGITAL` u `OTRO`. No se puede si la persona la firmó en pantalla |
+| GET | `/nips` · PUT · DELETE `/personal/{id}/nip` | NIP para firmar en pantalla (V9): estado sin el NIP / RH lo asigna o reinicia `{ nip }` (la persona lo cambia al entrar) / lo quita. PBKDF2-SHA256 con sal; 5 intentos fallidos lo bloquean 15 min |
+| POST · DELETE | `/trabajador/sesion` | La persona entra con `{ numero, nip }` → `{ token, cambiar_nip }` (5 min sin uso). Las rutas `/trabajador/**` piden `X-Sesion-Trabajador: token` |
+| PUT · GET | `/trabajador/nip` · `/trabajador/extras` | Pone su propio NIP / su extra pendiente con el texto que firmaría |
+| POST | `/trabajador/extras/{id}/firma` | `{ decision: ACEPTO\|RECHAZO, minutos, firma_png, trazos }`: guarda el documento firmado con su SHA-256 encadenado a la firma anterior (`checador_firmas_extra`, solo se inserta) y marca la autorización con medio `FIRMA_DIGITAL` |
+| GET | `/extras/{id}/firmas` · `/firmas-extra/{id}[/imagen]` · `/firmas-extra/verificar` | Firmas de una autorización / documento o PNG de una firma / recalcula hashes y cadena: `{ total, correctas, errores }` |
 | PUT | `/turnos` | Lista completa; el orden es el de la rotación |
 | GET · POST · PUT | `/horarios[/{id}]` | `dias: { 0..6: { entrada, salida, comidaMin } \| null }`, `origen` MANUAL/ROL |
 | GET · POST · PUT | `/relojes[/{id}]` | Checadores; `serie` = SN para el push ADMS |
@@ -60,11 +65,40 @@ El front apunta al puerto con `VITE_API_URL` en su `.env` (`http://localhost:818
 | GET · PUT | `/empresa` | Datos del patrón para los reportes (V8): `razon_social`, `rfc`, `registro_patronal`, `domicilio`, `ciudad`, `representante`, `cargo_representante` |
 | POST | `/reportes/registro-jornada?formato=pdf\|xlsx` | Registro electrónico de la jornada (art. 132 fr. XXXIV LFT). Cuerpo `{ desde, hasta, personal_ids, dias }`; máximo 93 días |
 | POST | `/reportes/jornada-semanal?formato=pdf\|xlsx` | Jornada semanal y tiempo extra (arts. 59, 61, 66-68 LFT). Cuerpo `{ desde, hasta, personal_ids, semanas, notas }` calculado por el front; máximo 93 días |
+| POST | `/reportes/descansos-festivos?formato=pdf\|xlsx` | Descansos, domingos y festivos trabajados (arts. 69, 71, 73-75 LFT). Cuerpo `{ desde, hasta, personal_ids, dias }` calculado por el front; máximo 93 días |
+| GET | `/reportes/vacaciones?personal_ids=1,2&fecha=` | Saldo de vacaciones por antigüedad (arts. 76 y 81 LFT) de cada persona, en JSON. Cálculo en `service/Vacaciones.java` con los permisos de día completo del concepto Vacaciones (VAC) |
+| GET | `/reportes/constancia-vacaciones?personal_ids=1,2&fecha=` | Constancia anual de antigüedad y vacaciones (art. 81 LFT), una hoja por persona para firma (PDF). Pide domicilio, ciudad y quién firma |
+| POST | `/reportes/incidencias-nomina?formato=xlsx` | Incidencias para nómina (respaldo del art. 804 fr. II y IV LFT): totales del periodo por persona, horas en decimal. Cuerpo `{ desde, hasta, personal_ids, personas, notas }` calculado por el front; solo Excel; máximo 93 días |
+| POST | `/reportes/faltas-permisos?formato=pdf\|xlsx` | Faltas, permisos e incapacidades (arts. 42 fr. II, 47 fr. X y 784 fr. III LFT). Cuerpo `{ desde, hasta, personal_ids, dias }` calculado por el front; máximo 93 días |
 | GET | `/reportes/acuerdo-registro?personal_ids=1,2&fecha=` | Acuerdo del registro para firma, una hoja por persona (PDF) |
 
 Los errores regresan `{ "message": "..." }`, que es lo que muestra el aviso del front.
 El cálculo de asistencia (retardos, comida, extra doble/triple, topes) sigue en el motor del front
 (`src/motor/`); el backend guarda la checada cruda y nunca la modifica.
+
+## Auditoría (`V10__auditoria.sql`)
+
+- Todas las tablas `checador_*` tienen `activo`, `creado`, `creado_por`, `modificado`, `modificado_por`.
+- `creado_por` / `modificado_por`: id de `checador_personal` de quien tiene la sesión (`config/UsuarioActual`, lo toma
+  del token). Lo que escribe la pantalla del trabajador o el checador queda en `NULL`. (El comentario de V10 todavía
+  habla del encabezado del ERP: no se edita para no cambiar su checksum de Flyway.)
+- Los `DELETE` de la API son borrado lógico (`activo = 0` + `modificado_por`); el SQL no usa `DELETE FROM`.
+  Helpers en `DAO/BaseJDBC`: `desactivar(...)`, `MODIFICADO`, `sincronizar(...)` para catálogos con llave natural.
+- Detalle por tabla en `docs/DISENO.md` del front ("Auditoría y borrado lógico").
+
+## Login (`V11__usuarios.sql`, paquete `seguridad/`)
+
+- Todo `/rh/checador/**` pide `Authorization: Bearer <token>` (interceptor `seguridad/Autenticacion`): sin token → 401,
+  sin el rol → 403. `/iclock` (push del checador) y los archivos del front quedan fuera.
+- Roles `CONSULTA` < `ENCARGADO` < `ADMINISTRADOR`. Sin anotación: GET = Consulta, lo demás = Encargado. `@Acceso` en la
+  clase cambia sus POST/PUT/DELETE (`WSConfiguracion` → Administrador, `WSReportes` → Consulta); en el método manda sobre
+  todo (`@Acceso(publico = true)` para el login y `/trabajador/**`).
+- Sesiones en memoria (`SesionesUsuario`), 12 h sin uso (`checador.sesion.horas`). Contraseñas con PBKDF2 (`util/Nip`).
+- Endpoints: `GET /sesion/estado` (¿instalación nueva?), `POST /sesion/primer-administrador`, `POST /sesion`,
+  `GET /sesion`, `PUT /sesion/contrasena`, `DELETE /sesion`; administrador: `GET /usuarios`,
+  `PUT|DELETE /personal/{id}/usuario`.
+- Pruebas: `ApiChecadorTest` abre una sesión de administrador para todas las peticiones (`ConSesion`);
+  `loginYRoles` recorre el login, los roles, el bloqueo y el último administrador.
 
 ## Reportes (JasperReports)
 
@@ -79,6 +113,16 @@ fuente DejaVu Sans incrustada) o a Excel (una sola hoja, sin firmas).
 - **`jornada_semanal.jrxml`**: un renglón por persona y semana con tope, trabajado, extra (autorizado, por máximo
   diario, por tope, pagable, dobles, triples, sin autorizar) y alertas de ley; totales por persona. Los minutos vienen
   calculados por el motor del front (`semanas`); el backend solo da formato. Semanas con alerta resaltadas.
+- **`descansos_festivos.jrxml`**: por persona, los domingos, descansos y festivos trabajados, los festivos descansados y
+  los días seguidos sin descanso (resaltados), con las checadas de cada día y totales.
+- **`faltas_permisos.jrxml`**: por persona, cada falta y cada permiso (día completo o por horas) con su concepto y el
+  tiempo con goce, sin goce o como trabajado; las incapacidades aparte. Faltas resaltadas, y en rojo desde la cuarta
+  en 30 días (art. 47 fr. X). Totales por persona.
+- **`constancia_vacaciones.jrxml`**: una hoja por persona con su antigüedad, los días del último año cumplido, la prima
+  vacacional (regla `primaVacacional`), la fecha límite para disfrutarlos y el saldo por año (vencidos resaltados), con firmas.
+- **`incidencias_nomina.jrxml`**: solo Excel; un renglón por persona con los totales del periodo de pago (horas en
+  decimal para que Excel las sume) y el encabezado congelado.
+- La leyenda del pie cambia si la regla `registrarComida` está apagada (la comida no se checa).
 - **`acuerdo_registro.jrxml`**: el texto de las cláusulas vive en la plantilla. Revísenlo con su abogado laboral.
 
 Las pruebas (`mvn test`) dejan los archivos generados en `target/reportes-prueba/` para revisarlos a ojo.
@@ -129,5 +173,5 @@ src/main/java/com/checador
 src/main/resources/db/migration   V1 esquema, V2 catálogos iniciales
 ```
 
-Sin autenticación por ahora (igual que el ERP); si se expone fuera de la red de la estación hay que
-agregarla.
+Con login (ver arriba), pero sin HTTPS: el token y las contraseñas viajan en claro por la red de la estación. Si se
+expone fuera de esa red, ponerlo detrás de HTTPS.

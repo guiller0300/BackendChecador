@@ -37,18 +37,18 @@ public class JDBCRelojes extends BaseJDBC implements RelojesDAO {
 
 	@Override
 	public int crear(Reloj r) {
-		return (int) insertar("INSERT INTO checador_relojes (nombre, ubicacion, modelo, serie, ip, puerto, protocolo, uso, activo) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		return (int) insertar("INSERT INTO checador_relojes (nombre, ubicacion, modelo, serie, ip, puerto, protocolo, uso, activo, creado_por) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 				r.getNombre(), r.getUbicacion(), r.getModelo(), r.getSerie(), r.getIp(), r.getPuerto(), r.getProtocolo(),
-				r.getUso(), siNo(r.getActivo(), true));
+				r.getUso(), siNo(r.getActivo(), true), usuario());
 	}
 
 	@Override
 	public void actualizar(Reloj r) {
 		jdbcTemplate.update("UPDATE checador_relojes SET nombre = ?, ubicacion = ?, modelo = ?, serie = ?, ip = ?, puerto = ?, "
-				+ "protocolo = ?, uso = ?, activo = ? WHERE id = ?",
+				+ "protocolo = ?, uso = ?, activo = ?, " + MODIFICADO + " WHERE id = ?",
 				r.getNombre(), r.getUbicacion(), r.getModelo(), r.getSerie(), r.getIp(), r.getPuerto(), r.getProtocolo(),
-				r.getUso(), siNo(r.getActivo(), true), r.getId());
+				r.getUso(), siNo(r.getActivo(), true), usuario(), r.getId());
 	}
 
 	@Override

@@ -30,7 +30,7 @@ public class JDBCMarcas extends BaseJDBC implements MarcasDAO {
 				+ "FROM checador_marcas m "
 				+ "JOIN checador_personal p ON p.numero = m.numero_empleado "
 				+ "JOIN checador_relojes r ON r.id = m.reloj_id "
-				+ "WHERE m.fecha_hora >= ? AND m.fecha_hora < ? "
+				+ "WHERE m.fecha_hora >= ? AND m.fecha_hora < ? AND m.activo = TRUE "
 				+ "ORDER BY m.fecha_hora, p.id";
 		return jdbcTemplate.query(sql, (rs, i) -> {
 			LocalDateTime fh = fechaHora(rs, "fecha_hora");

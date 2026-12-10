@@ -7,7 +7,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+
+import com.checador.seguridad.Autenticacion;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
@@ -18,6 +22,15 @@ public class WebConfig implements WebMvcConfigurer {
 	/** Orígenes permitidos (coma). "*" = cualquiera, como el ERP. */
 	@Value("${checador.cors.origenes:*}")
 	private String[] origenes;
+
+	@Autowired
+	private Autenticacion autenticacion;
+
+	/** Login: toda la API pide sesión y rol (ver seguridad/Acceso). El push del checador (/iclock) queda fuera. */
+	@Override
+	public void addInterceptors(InterceptorRegistry registry) {
+		registry.addInterceptor(autenticacion).addPathPatterns("/rh/checador/**");
+	}
 
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {

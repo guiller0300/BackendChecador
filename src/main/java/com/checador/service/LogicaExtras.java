@@ -57,7 +57,9 @@ public class LogicaExtras implements ExtrasService {
 			AutorizacionExtra antes = extrasDAO.buscar(a.getId()).orElseThrow();
 			extrasDAO.actualizar(a);
 			if (antes.getAceptacion() != null && a.getMinutos() > antes.getMinutos()) {
-				extrasDAO.guardarAceptacion(new AutorizacionExtra(a.getId(), null, null, null, null, null, null, null, null, null));
+				AutorizacionExtra pendiente = new AutorizacionExtra();
+				pendiente.setId(a.getId());
+				extrasDAO.guardarAceptacion(pendiente);
 			}
 		}
 		return extrasDAO.buscar(a.getId()).orElseThrow();
@@ -67,6 +69,10 @@ public class LogicaExtras implements ExtrasService {
 	@Transactional
 	public AutorizacionExtra aceptacion(int id, AutorizacionExtra datos) {
 		AutorizacionExtra a = extrasDAO.buscar(id).orElseThrow(() -> new NoEncontradoException("La autorización " + id + " no existe."));
+		// Lo que la persona firmó en pantalla no se cambia a mano. Si le autorizan más minutos, vuelve a quedar pendiente
+		// (guardar) y la vuelve a firmar.
+		Validar.que(a.getAceptacion_firma_id() == null,
+				"La persona firmó en pantalla esta autorización: no se cambia a mano. Si cambian los minutos, la vuelve a firmar.");
 		String acepta = datos == null ? null : datos.getAceptacion();
 		if (acepta == null) {
 			// Volver a pendiente

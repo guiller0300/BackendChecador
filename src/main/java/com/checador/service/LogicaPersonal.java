@@ -15,6 +15,7 @@ import com.checador.util.Validar;
 public class LogicaPersonal implements PersonalService {
 
 	@Autowired PersonalDAO personalDAO;
+	@Autowired LogicaUsuarios usuarios;
 
 	@Override
 	public List<Personal> listar() {
@@ -37,7 +38,8 @@ public class LogicaPersonal implements PersonalService {
 		if (p.getId() == null) {
 			p.setId(personalDAO.crear(p));
 		} else {
-			personalDAO.buscar(p.getId()).orElseThrow(() -> new NoEncontradoException("La persona " + p.getId() + " no existe."));
+			Personal antes = personalDAO.buscar(p.getId()).orElseThrow(() -> new NoEncontradoException("La persona " + p.getId() + " no existe."));
+			if (Boolean.FALSE.equals(p.getActivo()) && !Boolean.FALSE.equals(antes.getActivo())) usuarios.antesDeBaja(p.getId());
 			personalDAO.actualizar(p);
 		}
 		return personalDAO.buscar(p.getId()).orElseThrow();

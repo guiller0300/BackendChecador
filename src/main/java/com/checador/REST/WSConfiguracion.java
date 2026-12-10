@@ -26,12 +26,17 @@ import com.checador.POJO.Turno;
 import com.checador.service.ConfiguracionService;
 import com.checador.service.PersonalService;
 
+import com.checador.seguridad.Acceso;
+import com.checador.seguridad.Rol;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/rh/checador")
 @Tag(name = "Configuración", description = "Turnos, horarios, checadores, asignaciones, reglas, conceptos, festivos y personal")
+// Guardar configuración: solo administradores (los GET los ve cualquiera con sesión)
+@Acceso(Rol.ADMINISTRADOR)
 public class WSConfiguracion {
 
 	@Autowired ConfiguracionService service;

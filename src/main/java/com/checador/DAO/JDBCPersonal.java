@@ -40,17 +40,17 @@ public class JDBCPersonal extends BaseJDBC implements PersonalDAO {
 
 	@Override
 	public int crear(Personal p) {
-		return (int) insertar("INSERT INTO checador_personal (numero, nombre, departamento, activo, puesto, fecha_ingreso, salario_diario) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?)",
+		return (int) insertar("INSERT INTO checador_personal (numero, nombre, departamento, activo, puesto, fecha_ingreso, salario_diario, "
+				+ "creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
 				p.getNumero(), p.getNombre(), p.getDepartamento(), siNo(p.getActivo(), true), p.getPuesto(), p.getFecha_ingreso(),
-				p.getSalario_diario());
+				p.getSalario_diario(), usuario());
 	}
 
 	@Override
 	public void actualizar(Personal p) {
 		jdbcTemplate.update("UPDATE checador_personal SET numero = ?, nombre = ?, departamento = ?, activo = ?, puesto = ?, "
-				+ "fecha_ingreso = ?, salario_diario = ? WHERE id = ?",
+				+ "fecha_ingreso = ?, salario_diario = ?, " + MODIFICADO + " WHERE id = ?",
 				p.getNumero(), p.getNombre(), p.getDepartamento(), siNo(p.getActivo(), true), p.getPuesto(), p.getFecha_ingreso(),
-				p.getSalario_diario(), p.getId());
+				p.getSalario_diario(), usuario(), p.getId());
 	}
 }
